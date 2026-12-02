@@ -272,7 +272,7 @@ struct PlaybackSettings: View {
             } header: {
                 Text("Autoplay")
             } footer: {
-                Text("Autoplay keeps the music going when the queue ends. With a Last.fm API key (Settings › Last.fm) it picks songs similar to what you played: ones in your library play straight away; ones you don't have show under Up Next with a Download button, and play once downloaded (into the \u{201C}Found by Autoplay\u{201D} playlist). Turn on Download Suggestions Automatically to skip the button, or Only from Library to never suggest downloads. Recently played songs are skipped.")
+                Text("Autoplay keeps the music going when the queue ends with songs similar to what you played, found through Deezer (no account needed): ones in your library play straight away; ones you don't have show under Up Next with a Download button, and play once downloaded (into the \u{201C}Found by Autoplay\u{201D} playlist). Turn on Download Suggestions Automatically to skip the button, or Only from Library to never suggest downloads. Recently played songs are skipped.")
             }
 
             Section {
@@ -520,8 +520,8 @@ struct LastFMSection: View {
             Text("Last.fm")
         } footer: {
             Text(lastfm.isConnected
-                 ? "Tracks scrobble after half their length or 4 minutes. Offline scrobbles are sent later."
-                 : "Last.fm needs your own API key and shared secret. Create an API account (any name and description), then paste both here. Your password is only used once to get a session.")
+                 ? "Tracks scrobble after half their length or 4 minutes. Offline scrobbles are sent later. Since 1 December 2026, Last.fm only answers API keys of accounts with Last.fm Pro; without it, scrobbles wait here and autoplay uses Deezer."
+                 : "Last.fm needs your own API key and shared secret. Create an API account (any name and description), then paste both here. Your password is only used once to get a session. Since 1 December 2026, keys only work for accounts with Last.fm Pro. Autoplay doesn't need Last.fm.")
         }
     }
 

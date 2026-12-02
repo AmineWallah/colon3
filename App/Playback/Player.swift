@@ -409,7 +409,7 @@ final class Player: ObservableObject {
                     excludedSongs: self.discoveryExclusions(), maxDiscoveries: maxDiscoveries)
                 guard !Task.isCancelled, self.autoplaySeedID == seedID else { return }
             }
-            if discovery.allowed, let note = self.recommender.lastFMNote {
+            if discovery.allowed, let note = self.recommender.sourceNote {
                 self.autoplayNote = note
             }
             let present = Set(self.autoplayUpcoming.map(\.id))
@@ -504,9 +504,6 @@ final class Player: ObservableObject {
     /// Whether autoplay may download songs, and if not (and the user didn't choose that), why.
     private func discoveryCheck() -> (allowed: Bool, note: String?) {
         if autoplayLibraryOnly { return (false, nil) }
-        if LastFM.publicAPIKey == nil {
-            return (false, "Connect Last.fm in Settings to also get songs you don't have.")
-        }
         guard let fetcher, fetcher.isAvailable else {
             return (false, "Log in to Soulseek to also get songs you don't have.")
         }

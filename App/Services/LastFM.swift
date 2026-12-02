@@ -2,7 +2,9 @@ import Foundation
 import SoulseekKit
 
 /// Last.fm scrobbling. You need your own API account (last.fm/api/account/create): the key and
-/// secret live in the Keychain, never in the repo.
+/// secret live in the Keychain, never in the repo. Since December 2026 Last.fm only answers API
+/// keys whose account has Pro; a refused key is reported as such (`keyRefused`), and autoplay
+/// gets its suggestions from Deezer instead.
 @MainActor
 final class LastFM: ObservableObject, Scrobbler {
     @Published private(set) var username: String?
@@ -53,6 +55,7 @@ final class LastFM: ObservableObject, Scrobbler {
         Keychain.save(key, account: "apiKey", service: Self.service)
         Keychain.save(secret, account: "apiSecret", service: Self.service)
         Keychain.save(sessionKey, account: "session", service: Self.service)
+        Self.keyRefused = false
         let name = session["name"] as? String ?? username
         UserDefaults.standard.set(name, forKey: "lastfm.username")
         self.username = name
@@ -159,14 +162,8 @@ final class LastFM: ObservableObject, Scrobbler {
         request.httpBody = HTTP.formBody(all)
         request.timeoutInterval = 20
 
-        let (data, _) = try await URLSession.shared.data(for: request)
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw LastFMError.message("Unexpected reply from Last.fm")
-        }
-        if let message = json["message"] as? String, json["error"] != nil {
-            throw LastFMError.message(message)
-        }
-        return json
+        let (data, response) = try await URLSession.shared.data(for: request)
+        return try Self.decode(data, response)
     }
 }
 
@@ -237,12 +234,35 @@ extension LastFM {
         var request = URLRequest(url: url)
         request.setValue(HTTP.userAgent, forHTTPHeaderField: "User-Agent")
         request.timeoutInterval = 15
-        let (data, _) = try await URLSession.shared.data(for: request)
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        let (data, response) = try await URLSession.shared.data(for: request)
+        return try decode(data, response)
+    }
+
+    /// Set when Last.fm turns the saved API key away (since December 2026 it only answers keys
+    /// of accounts with Pro). Autoplay stops asking it for the rest of the session; connecting
+    /// again clears it.
+    static var keyRefused = false
+
+    static let refusedKeyMessage = "Last.fm refused the API key. Since 1 December 2026 it only answers keys of accounts with Last.fm Pro"
+
+    /// The reply as JSON, or the error Last.fm gave. Error 10 (invalid key) and 26 (suspended
+    /// key), or a 401/403 without JSON, mean the key itself was refused.
+    fileprivate static func decode(_ data: Data, _ response: URLResponse) throws -> [String: Any] {
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 200
+        guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+            if status == 401 || status == 403 {
+                keyRefused = true
+                throw LastFMError.message(refusedKeyMessage)
+            }
             throw LastFMError.message("Unexpected reply from Last.fm")
         }
-        if let message = json["message"] as? String, json["error"] != nil {
-            throw LastFMError.message(message)
+        if let code = json["error"] {
+            let number = (code as? Int) ?? Int(code as? String ?? "") ?? 0
+            if number == 10 || number == 26 {
+                keyRefused = true
+                throw LastFMError.message(refusedKeyMessage)
+            }
+            throw LastFMError.message(json["message"] as? String ?? "Last.fm error \(number)")
         }
         return json
     }

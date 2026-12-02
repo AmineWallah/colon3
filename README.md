@@ -20,14 +20,14 @@ A native Soulseek client and music player for iPhone and iPad. Search the Soulse
 - **Spotify, Apple Music and YouTube Music import:** rebuild a Spotify playlist or your Liked Songs, an Apple Music playlist, or a YouTube Music playlist link from your library, downloading what's missing from Soulseek in the original order.
 - **Artwork:** a cover you picked (Photos, Files, or Find Cover Online's top five from Apple Music, Deezer and MusicBrainz), then cover files from the album folder, then art embedded in the music, then an online lookup (Apple Music, then Deezer and MusicBrainz). Album downloads fetch the folder's cover (and any .lrc lyrics) from the peer too.
 - **Player:** Apple Music-style full screen (portrait and landscape; on iPad, artwork and controls with the lyrics or queue beside them) with synced lyrics (a .lrc next to the song, else LRCLIB, or pick them yourself with Find Lyrics; Japanese, Chinese and Korean lines get romaji, pinyin or romanization underneath), queue editing, shuffle and repeat, playback speed, AirPlay, and the Liquid Glass mini player on iOS 26+.
-- **Autoplay:** when the queue ends, similar songs keep playing (Last.fm similar tracks and artists, else the same artist, most played or random). Picks you don't have get a Download button (or download on their own, if you turn that on) and play once they're downloaded from Soulseek.
+- **Autoplay:** when the queue ends, similar songs keep playing (similar songs and artists from Deezer, no account needed; else the same artist, most played or random). Picks you don't have get a Download button (or download on their own, if you turn that on) and play once they're downloaded from Soulseek.
 - **Sound:** a 10-band graphic EQ with presets, a parametric EQ that loads your headphones' AutoEQ profile, and a bit-perfect mode for USB DACs. Multichannel and Dolby Atmos files play through AVPlayer with spatial audio instead, with no EQ.
 - **Transfers:** multi-select retry/cancel/clear/delete, a Live Activity, Seeding Mode, and Wi-Fi Transfer from a computer's browser.
 - **Stats:** listening time, top songs/artists/albums, upload/download totals, and a 3×3 chart of your most played albums (week, month, year or all time) to share as an image.
 - **iPad:** the same app with the tabs in a top bar or sidebar, wider grids and shelves, and a two-column player.
 - **Storage:** what takes up space by album, artist and song, plus songs you haven't played in 30 days, ready to delete.
 - **Backup:** your song list, playlists, favourites, stats and settings to Google Drive (daily if you like) or a file, optionally with the music itself. Restoring brings it all back and downloads missing songs from Drive or Soulseek.
-- **Last.fm** scrobbling with your own API key, which autoplay also uses for recommendations.
+- **Last.fm** scrobbling with your own API key (Last.fm only accepts keys of Pro accounts since December 2026).
 - **Discord:** "Listening to *artist*" under your name, with the song, artist, album cover and progress on your profile, after signing in once (builds made with Discord's SDK).
 - **AltStore and SideStore:** add the colon3 source and get updates in the store.
 - **Siri and Shortcuts:** "Play music in colon3", "Play a song in colon3", "Play <playlist> in colon3", "Shuffle colon3", pause, skip and more, with no setup.
@@ -279,15 +279,15 @@ Settings › Transfers › Wi-Fi Transfer (or `colon3://wifi`), then open the ad
 
 ### Last.fm
 
-Create an API account at [last.fm/api/account/create](https://www.last.fm/api/account/create) (any app name works). In Settings › Last.fm, enter the API key, shared secret, your username and password. The password is only used once to get a session key. Everything is stored in the Keychain. Scrobbles made offline are queued and sent later.
+Since 1 December 2026, Last.fm only answers API keys whose account has Last.fm Pro; with a free account, scrobbles stay queued and Settings › Last.fm says the key was refused. Create an API account at [last.fm/api/account/create](https://www.last.fm/api/account/create) (any app name works). In Settings › Last.fm, enter the API key, shared secret, your username and password. The password is only used once to get a session key. Everything is stored in the Keychain. Scrobbles made offline are queued and sent later.
 
 ### Autoplay
 
-On by default (Settings › Playback, or the ∞ button above the queue). When the queue ends, colon3 plays songs Last.fm lists as similar to the last song (`track.getSimilar`) or by similar artists (`artist.getSimilar`). Both only need the API key from the Last.fm section.
+On by default (Settings › Playback, or the ∞ button above the queue). When the queue ends, colon3 plays songs similar to the last one, found through Deezer's public API with no account or key: the artist's radio (their songs mixed with similar artists') and their related artists. With a Last.fm key that Last.fm still accepts, it asks Last.fm instead (`track.getSimilar`, `artist.getSimilar`), and moves to Deezer when the key is refused.
 
 - **Songs in your library** play straight away.
-- **Songs you don't have** (up to half of each batch, also from similar artists' top tracks via `artist.getTopTracks`) show under Up Next with a **Download** button. Confirm it and the song is searched on Soulseek and downloaded (two at a time, in list order), matched the same way as imports, into a **Found by Autoplay** playlist you can keep or clean out. If it isn't ready when its turn comes, the next ready song plays and it follows once it's done. Suggestions you don't download are dropped when playback passes them. Settings › Playback › **Download Suggestions Automatically** downloads them without asking; **Autoplay Only from Library** never suggests them. Downloads only happen while you're logged in to Soulseek.
-- **Without a key**, or when Last.fm has nothing, it falls back to more by the same artist, then your most played, then random.
+- **Songs you don't have** (up to half of each batch, also from similar artists' top tracks) show under Up Next with a **Download** button. Confirm it and the song is searched on Soulseek and downloaded (two at a time, in list order), matched the same way as imports, into a **Found by Autoplay** playlist you can keep or clean out. If it isn't ready when its turn comes, the next ready song plays and it follows once it's done. Suggestions you don't download are dropped when playback passes them. Settings › Playback › **Download Suggestions Automatically** downloads them without asking; **Autoplay Only from Library** never suggests them. Downloads only happen while you're logged in to Soulseek.
+- **When nothing similar is found** (or offline), it falls back to more by the same artist, then your most played, then random.
 
 Songs played recently are skipped, and the next ten show under Up Next with their download progress. Autoplay and imports share one Soulseek search queue (at most one search every 10 seconds), and autoplay's searches go first.
 
