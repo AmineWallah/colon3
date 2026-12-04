@@ -3,6 +3,11 @@
 CI uses the section matching the build's version as the GitHub Release notes and as the
 "What's New" text in Settings › Software Update. Keep the heading format `## X.Y.Z`.
 
+## 1.5.0
+
+### Changed
+- **Autoplay without Last.fm:** since 1 December 2026 Last.fm only answers API keys of accounts with Last.fm Pro. Autoplay now finds similar songs and artists through Deezer, with no account or key, so suggestions and downloads keep working for everyone; a Last.fm key is still used while Last.fm accepts it. When Last.fm refuses a key, Settings › Last.fm says so instead of a vague error.
+
 ## 1.4.0
 
 ### New
@@ -23,7 +28,6 @@ CI uses the section matching the build's version as the GitHub Release notes and
 - **Stutter while several files download:** every running download redrew most of the app about three times a second, and every finished file rescanned the whole library and reloaded every cover on screen. Progress is now applied twice a second for all files together, files that finish close together share one rescan, and the rescan's sorting into albums no longer runs on the main thread.
 
 ### Changed
-- **Autoplay without Last.fm:** since 1 December 2026 Last.fm only answers API keys of accounts with Last.fm Pro. Autoplay now finds similar songs and artists through Deezer, with no account or key, so suggestions and downloads keep working for everyone; a Last.fm key is still used while Last.fm accepts it. When Last.fm refuses a key, Settings › Last.fm says so instead of a vague error.
 - **Home title:** "Home" now sits on the same line as the country button instead of a line of its own below it.
 - **Missing covers:** when Apple has no cover for an album or song, colon3 now also looks on Deezer and MusicBrainz's Cover Art Archive, and uses what it finds there if the title and artist match.
 
